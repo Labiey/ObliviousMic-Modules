@@ -1,5 +1,7 @@
 {
   "repository_ids": [],
-  "packages": [],
+  "packages": [
+    "1418766723/module/org.obliviousmic.broadcast"
+  ],
   "notes": "Maintainer exclusions use verified numeric repository IDs or repository_id/type/package_id keys."
 }

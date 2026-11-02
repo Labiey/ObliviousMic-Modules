@@ -13,8 +13,11 @@ optional adapters, module-local reusable algorithms, initialization and package 
 | [ASR API](modules/asr_api/README.md) | Client-only installer, no models | OpenAI-compatible key/base/model, Azure Speech key/region or Bailian key/region | Original Apache-2.0 client; selected service and model terms remain separate |
 | TTS | Release installer | Qwen/Azure key and region; no local synthesis backend or reference initialization | Adapter Apache-2.0; cloud, model and voice terms remain separate |
 | Subtitles | Release installer | Windows floating window, no voice profile or model | Original Apache-2.0 code; Python/Tk runtime supplied separately |
-| Broadcast | Release installer | Compatible local NVIDIA Broadcast app; default buffered noise removal | Original Apache-2.0 adapter; no NVIDIA software or models redistributed |
 | [Text Translation](modules/translate/README.md) | Release installer | Microsoft by default without a key; 13 web engines, 12 traditional API engines, one OpenAI-compatible interface | Combined module GPL-3.0; pinned LunaTranslator engine sources, no model weights |
+
+Broadcast is no longer maintained or recommended as an official module. Its third-party extraction
+is being reviewed locally for `Labiey/ObliviousMic-Broadcast-Module`; it is not published yet.
+Previously installed official packages and their graph references are not automatically migrated.
 
 Git contains no weight binaries. Release installers include only audited public CAM++/Whisper/DPDFNet resources.
 Recordings, user embeddings, personalized models and unresolved BSRNN templates are excluded.

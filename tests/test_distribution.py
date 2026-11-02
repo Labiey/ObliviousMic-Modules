@@ -16,7 +16,6 @@ from tools.build_module import build
         "asr_api",
         "tts",
         "subtitles",
-        "broadcast",
         "translate",
         "denoise",
     ],

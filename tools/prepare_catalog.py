@@ -27,10 +27,6 @@ MODULES = {
         "Private timestamped text in a Windows floating subtitle window",
         "No model resources; Python/Tk runtime required",
     ),
-    "broadcast": (
-        "Buffered NVIDIA Broadcast enhancement of the graph's upstream audio",
-        "No NVIDIA binaries or models; compatible installed Broadcast app required",
-    ),
     "translate": (
         "Text translation with LunaTranslator web/API engines and OpenAI-compatible services",
         "GPL-3.0 module with pinned LunaTranslator sources and notices; no model weights",

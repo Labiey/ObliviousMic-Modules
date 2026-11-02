@@ -42,7 +42,6 @@ def validate(path=None, *, metadata_only=False):
             "asr_api",
             "tts",
             "subtitles",
-            "broadcast",
             "translate",
             "denoise",
         }

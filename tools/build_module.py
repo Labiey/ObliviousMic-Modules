@@ -84,7 +84,6 @@ if __name__ == "__main__":
             "asr_api",
             "tts",
             "subtitles",
-            "broadcast",
             "translate",
             "denoise",
         ],

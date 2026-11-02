@@ -148,3 +148,11 @@ Private baked cores, recordings, speaker embeddings and API keys remain excluded
 Resource declarations distinguish code license from weight license, identify original source/model revision,
 conversion source, exact bytes/hash, bundled path and full model license file. Installation verifies these
 before importing the payload into the host's shared public asset cache. Git never stores weight binaries.
+
+## Broadcast extraction (2026-11-02)
+
+The Broadcast adapter has been removed from this repository's maintained sources and official catalog.
+An independent third-party package is being reviewed locally for `Labiey/ObliviousMic-Broadcast-Module`.
+Historical notes above describe prior releases, not the current official offering. The extracted
+Apache-2.0 source retains the original copyright, full LICENSE, NOTICE and source provenance.
+No NVIDIA program, SDK, driver or model is included; no public release has been made in this step.

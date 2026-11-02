@@ -48,3 +48,11 @@ and adapted LF-normalized SHA-256 hashes and per-file modification records in
 modules/translate/LUNA_PROVENANCE.json. The pre-existing Apache adapter headers and full
 Apache license are preserved. No Qt GUI, browser automation, model weights, user recordings
 or credentials are bundled. This per-module exception does not replace other modules' licenses.
+
+## Broadcast extraction (2026-11-02)
+
+The Broadcast adapter has been removed from this repository's maintained sources and official catalog.
+An independent third-party package is being reviewed locally for `Labiey/ObliviousMic-Broadcast-Module`.
+Historical notes above describe prior releases, not the current official offering. The extracted
+Apache-2.0 source retains the original copyright, full LICENSE, NOTICE and source provenance.
+No NVIDIA program, SDK, driver or model is included; no public release has been made in this step.
