@@ -13,10 +13,12 @@ def test_all_maintained_sources_use_complete_unified_declarations_and_matching_h
         assert json.loads(
             (ROOT / f"schemas/obliviousmic-{kind}-v1.json").read_text("utf-8")
         ) == declaration_schema(kind)
+    catalog = json.loads((ROOT / "catalog/index.json").read_text("utf-8"))
+    assert len(catalog["modules"]) == 8
     count = 0
-    for folder in sorted((ROOT / "modules").iterdir()):
-        if not folder.is_dir() or folder.name.startswith("_"):
-            continue
+    for item in catalog["modules"]:
+        folder = ROOT / item["source_path"]
+        assert item["installation"] == {"direct": False}
         document = read_declaration(folder, "module")
         assert document["module_id"] == "org.obliviousmic." + folder.name
         assert set(document["display_names"]) == {"zh-CN", "en", "ja"}
@@ -24,4 +26,4 @@ def test_all_maintained_sources_use_complete_unified_declarations_and_matching_h
         assert document["repository"] == "https://github.com/Labiey/ObliviousMic-Modules"
         assert not (folder / "manifest.json").exists()
         count += 1
-    assert count == 9
+    assert count == 8

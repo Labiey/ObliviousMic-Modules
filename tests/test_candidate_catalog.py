@@ -1,5 +1,7 @@
 import io
 import json
+import zipfile
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
@@ -9,15 +11,27 @@ from obliviousmic.sdk import ModuleRegistry
 
 from tools import publish_release
 from tools.prepare_catalog import ROOT, prepare
-from tools.validate_catalog import validate
 from tools.release_declarations import bind
+from tools.validate_catalog import validate
 
 
 def released(candidate):
     releases = {}
     for index, item in enumerate(candidate["modules"]):
         tag = f"{item['name']}-v{item['version']}"
-        releases[tag] = {"id": index + 1, "draft": False, "tag_name": tag, "assets": [{"id": index + 100, "browser_download_url": item["download_url"], "size": item["bytes"], "digest": "sha256:" + item["sha256"]}]}
+        releases[tag] = {
+            "id": index + 1,
+            "draft": False,
+            "tag_name": tag,
+            "assets": [
+                {
+                    "id": index + 100,
+                    "browser_download_url": item["download_url"],
+                    "size": item["bytes"],
+                    "digest": "sha256:" + item["sha256"],
+                }
+            ],
+        }
     return bind(candidate, releases, "a" * 40)
 
 
@@ -44,6 +58,7 @@ def test_candidate_is_deterministic_accepted_by_host_and_preserves_published_ent
         tmp_path, None, None, opener=lambda *_a, **_k: io.BytesIO(first.read_bytes())
     )
     assert all(item["compatible"] for item in catalog.read()["modules"])
+    assert all(item["installation"] == {"direct": False} for item in candidate["modules"])
     duplicate = {**candidate, "modules": candidate["modules"] + candidate["modules"][:1]}
     first.write_text(json.dumps(duplicate), encoding="utf-8")
     with pytest.raises(AssertionError, match="duplicate"):
@@ -69,6 +84,13 @@ def test_candidate_installs_four_independent_packages_through_catalog_and_restor
         return response
 
     setup = SimpleNamespace(prepare=lambda module_id, job: prepared.append(module_id))
+
+    def installation(archive_path, job):
+        with zipfile.ZipFile(archive_path) as archive:
+            module_id = json.loads(archive.read("obliviousmic.module.json"))["module_id"]
+        return nullcontext(lambda: setup.prepare(module_id, job))
+
+    setup.installation = installation
     job = SimpleNamespace(progress=lambda *_: None, checkpoint=lambda: None, commit=lambda fn: fn())
     catalog = OfficialCatalog(tmp_path / "data", manager, setup, opener=open)
     for item in candidate["modules"][2:]:
@@ -107,7 +129,9 @@ def test_release_preflight_checks_supported_tag_and_catalog_digest_before_networ
 
 
 def test_manual_promotion_rejects_bad_assets_and_publication_hosts(tmp_path):
-    candidate = json.loads(prepare(tmp_path / "catalog.next.json", include_models=False).read_text("utf-8"))
+    candidate = json.loads(
+        prepare(tmp_path / "catalog.next.json", include_models=False).read_text("utf-8")
+    )
     published = released(candidate)
     assert published["modules"][0]["declaration"]["distribution"]["asset_id"] == 100
     assert "distribution" not in candidate["modules"][0]["declaration"]

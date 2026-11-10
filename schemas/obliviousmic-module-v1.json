@@ -668,6 +668,18 @@
     "resource_declaration": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_.-]+\\.json$"
+    },
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direct"
+      ],
+      "properties": {
+        "direct": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

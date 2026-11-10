@@ -61,6 +61,7 @@ def prepare(output=None, *, include_models=True, cache=None, download=True, name
         repository = "https://github.com/" + catalog["repository"]
         package.update(
             minimum_framework_version="0.3.0rc1",
+            installation=package["declaration"].get("installation", {"direct": False}),
             description=description,
             download_url=(
                 f"{repository}/releases/download/{name}-v{package['version']}/"

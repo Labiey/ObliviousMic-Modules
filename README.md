@@ -4,6 +4,9 @@ Official optional modules and distribution catalog for [ObliviousMic](https://gi
 Framework code and basic audio modules remain in the main project. This repository owns the
 optional adapters, module-local reusable algorithms, initialization and package declarations.
 
+WebUI installation badges are author guidance, not automatic dependency installation or a
+security verdict. See [installation declarations and preparation requirements](docs/INSTALLATION_GUIDANCE.md).
+
 | Module | Installation | First use | Weight license |
 | --- | --- | --- | --- |
 | [DPDFNet Denoise](modules/denoise/README.md) | Installer includes both pinned ONNX models | Light / Enhanced, 48 kHz CPU; no enrollment or manual paths | Official Ceva-IP model card and source: Apache-2.0 |

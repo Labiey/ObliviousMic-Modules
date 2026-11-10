@@ -154,7 +154,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/campplus/LICENSE",
       "weight_status": "Includes the Apache-2.0 public CAM++ model; private enrollment stays local",
       "declaration_path": "catalog/declarations/campplus/obliviousmic.module.json",
-      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0"
+      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.bsrnn",
@@ -309,7 +312,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/bsrnn/LICENSE",
       "weight_status": "Includes CAM++ speaker weights; separator template rights unresolved, local import only",
       "declaration_path": "catalog/declarations/bsrnn/obliviousmic.module.json",
-      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0"
+      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.asr",
@@ -481,7 +487,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/asr/LICENSE",
       "weight_status": "Includes pinned MIT Whisper Small weights, tokenizer and configuration",
       "declaration_path": "catalog/declarations/asr/obliviousmic.module.json",
-      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0"
+      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.tts",
@@ -630,7 +639,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/tts/LICENSE",
       "weight_status": "Original adapter only; cloud provider and selected voice terms remain separate",
       "declaration_path": "catalog/declarations/tts/obliviousmic.module.json",
-      "source_commit": "a49fbbb25900748e90bf2b8b6771ba75fb5f6f95"
+      "source_commit": "a49fbbb25900748e90bf2b8b6771ba75fb5f6f95",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.subtitles",
@@ -758,7 +770,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/subtitles/LICENSE",
       "weight_status": "No model resources; Python/Tk runtime required",
       "declaration_path": "catalog/declarations/subtitles/obliviousmic.module.json",
-      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0"
+      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.translate",
@@ -893,7 +908,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/translate/LICENSE",
       "weight_status": "GPL-3.0 module with pinned LunaTranslator sources and notices; no model weights",
       "declaration_path": "catalog/declarations/translate/obliviousmic.module.json",
-      "source_commit": "a49fbbb25900748e90bf2b8b6771ba75fb5f6f95"
+      "source_commit": "a49fbbb25900748e90bf2b8b6771ba75fb5f6f95",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.denoise",
@@ -1055,7 +1073,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/denoise/LICENSE",
       "weight_status": "Includes both pinned Apache-2.0 DPDFNet ONNX models; no voice registration required",
       "declaration_path": "catalog/declarations/denoise/obliviousmic.module.json",
-      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0"
+      "source_commit": "cf4eff9c0576fc216eb31b81c755bbe5417423b0",
+      "installation": {
+        "direct": false
+      }
     },
     {
       "module_id": "org.obliviousmic.asr_api",
@@ -1196,7 +1217,10 @@
       "license_url": "https://github.com/Labiey/ObliviousMic-Modules/blob/main/modules/asr_api/LICENSE",
       "weight_status": "Original Apache-2.0 client; no model weights; chosen service receives speech segments",
       "declaration_path": "catalog/declarations/asr_api/obliviousmic.module.json",
-      "source_commit": "793e305030bbdf588537ede9f1cc02da733915ca"
+      "source_commit": "793e305030bbdf588537ede9f1cc02da733915ca",
+      "installation": {
+        "direct": false
+      }
     }
   ]
 }
