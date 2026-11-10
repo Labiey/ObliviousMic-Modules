@@ -18,7 +18,7 @@ def test_all_maintained_sources_use_complete_unified_declarations_and_matching_h
     count = 0
     for item in catalog["modules"]:
         folder = ROOT / item["source_path"]
-        assert item["installation"] == {"direct": False}
+        assert item["installation"] == {"direct": item["name"] in {"tts", "asr_api"}}
         document = read_declaration(folder, "module")
         assert document["module_id"] == "org.obliviousmic." + folder.name
         assert set(document["display_names"]) == {"zh-CN", "en", "ja"}

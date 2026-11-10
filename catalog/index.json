@@ -641,7 +641,7 @@
       "declaration_path": "catalog/declarations/tts/obliviousmic.module.json",
       "source_commit": "a49fbbb25900748e90bf2b8b6771ba75fb5f6f95",
       "installation": {
-        "direct": false
+        "direct": true
       }
     },
     {
@@ -1219,7 +1219,7 @@
       "declaration_path": "catalog/declarations/asr_api/obliviousmic.module.json",
       "source_commit": "793e305030bbdf588537ede9f1cc02da733915ca",
       "installation": {
-        "direct": false
+        "direct": true
       }
     }
   ]

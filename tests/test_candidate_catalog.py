@@ -58,7 +58,10 @@ def test_candidate_is_deterministic_accepted_by_host_and_preserves_published_ent
         tmp_path, None, None, opener=lambda *_a, **_k: io.BytesIO(first.read_bytes())
     )
     assert all(item["compatible"] for item in catalog.read()["modules"])
-    assert all(item["installation"] == {"direct": False} for item in candidate["modules"])
+    assert all(
+        item["installation"] == {"direct": item["name"] in {"tts", "asr_api"}}
+        for item in candidate["modules"]
+    )
     duplicate = {**candidate, "modules": candidate["modules"] + candidate["modules"][:1]}
     first.write_text(json.dumps(duplicate), encoding="utf-8")
     with pytest.raises(AssertionError, match="duplicate"):
