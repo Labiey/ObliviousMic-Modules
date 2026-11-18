@@ -20,7 +20,7 @@ MODULES = {
         "Includes pinned MIT Whisper Small weights, tokenizer and configuration",
     ),
     "tts": (
-        "Cloud text to speech with Qwen or Azure",
+        "Cloud text to speech with Qwen, Azure or DeepSeek",
         "Original adapter only; cloud provider and selected voice terms remain separate",
     ),
     "subtitles": (

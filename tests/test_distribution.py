@@ -52,7 +52,12 @@ def test_independent_bundle_roundtrip_and_licenses(tmp_path, name):
     elif name == "tts":
         assert "initialize_action" not in registration.setup
         assert not registration.setup["artifacts"] and not registration.actions
-        assert registration.settings_schema["properties"]["provider"]["enum"] == ["qwen", "azure"]
+        fields = registration.settings_schema["properties"]
+        assert fields["provider"]["enum"] == ["qwen", "azure", "deepseek"]
+        assert fields["deepseek_api_key"]["secret"]
+        assert {"when": {"provider": ["deepseek"]}, "settings_required": ["deepseek_api_key"]} in (
+            registration.setup["requirements"]
+        )
     elif name == "asr_api":
         assert "bailian" in registration.settings_schema["properties"]["provider"]["enum"]
     recovered = PluginManager(tmp_path / "data", ModuleRegistry())

@@ -8,7 +8,8 @@
       "apply_policy": "hot",
       "enum": [
         "qwen",
-        "azure"
+        "azure",
+        "deepseek"
       ],
       "enum_labels": {
         "qwen": {
@@ -16,7 +17,8 @@
           "en": "Alibaba Cloud Bailian",
           "ja": "Alibaba Cloud 百錬"
         },
-        "azure": "Azure Speech"
+        "azure": "Azure Speech",
+        "deepseek": "DeepSeek TTS"
       }
     },
     "language": {
@@ -28,7 +30,13 @@
         "zh",
         "en",
         "ja"
-      ]
+      ],
+      "visible_when": {
+        "provider": [
+          "qwen",
+          "azure"
+        ]
+      }
     },
     "qwen_api_key": {
       "type": "string",
@@ -153,6 +161,56 @@
       "visible_when": {
         "provider": [
           "azure"
+        ]
+      }
+    },
+    "deepseek_api_key": {
+      "type": "string",
+      "title": "DeepSeek API Key",
+      "default": "",
+      "apply_policy": "hot",
+      "secret": true,
+      "visible_when": {
+        "provider": [
+          "deepseek"
+        ]
+      }
+    },
+    "deepseek_voice_id": {
+      "type": "string",
+      "title": "DeepSeek Voice",
+      "default": "stella",
+      "apply_policy": "hot",
+      "enum": [
+        "stella",
+        "tide"
+      ],
+      "enum_labels": {
+        "stella": {
+          "zh-CN": "海星 · 女声（stella）",
+          "en": "Stella · Female",
+          "ja": "Stella · 女性"
+        },
+        "tide": {
+          "zh-CN": "暗潮 · 男声（tide）",
+          "en": "Tide · Male",
+          "ja": "Tide · 男性"
+        }
+      },
+      "visible_when": {
+        "provider": [
+          "deepseek"
+        ]
+      }
+    },
+    "deepseek_filter_markdown": {
+      "type": "boolean",
+      "title": "Filter Markdown",
+      "default": true,
+      "apply_policy": "hot",
+      "visible_when": {
+        "provider": [
+          "deepseek"
         ]
       }
     },

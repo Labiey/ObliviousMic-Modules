@@ -134,6 +134,7 @@ def test_pitch_table_can_save_155_and_two_without_changing_defaults(tmp_path):
     [
         ({"provider": "qwen", "qwen_api_key": ""}, "key_required"),
         ({"provider": "azure"}, "key_required"),
+        ({"provider": "deepseek"}, "tts_deepseek_api_key_required"),
     ],
 )
 def test_required_parameters_are_checked(change, code):
@@ -211,7 +212,7 @@ def test_generated_audio_clock_is_independent_of_source_text_and_final_ids_are_s
     module.dispose()
 
 
-@pytest.mark.parametrize("provider", ["qwen", "azure"])
+@pytest.mark.parametrize("provider", ["qwen", "azure", "deepseek"])
 def test_cloud_prepare_never_sends_a_billable_warmup_request(provider):
     def forbidden(*args, **kwargs):
         raise AssertionError("network access during cloud prepare")
@@ -219,13 +220,18 @@ def test_cloud_prepare_never_sends_a_billable_warmup_request(provider):
     module = NetworkModule(lambda config: Client(config, forbidden))
     module.prepare(
         PrepareContext("tts", {}, {"audio": AudioFormat(24000)}),
-        config(provider=provider, qwen_api_key="fixture", azure_api_key="fixture"),
+        config(
+            provider=provider,
+            qwen_api_key="fixture",
+            azure_api_key="fixture",
+            deepseek_api_key="fixture",
+        ),
     )
     module.dispose()
 
 
 def test_cloud_only_schema_and_permissions():
-    assert Module.SCHEMA["properties"]["provider"]["enum"] == ["qwen", "azure"]
+    assert Module.SCHEMA["properties"]["provider"]["enum"] == ["qwen", "azure", "deepseek"]
     assert Module.MANIFEST["permissions"] == []
     assert not set(Module.SCHEMA["properties"]) & {
         "profile_id",

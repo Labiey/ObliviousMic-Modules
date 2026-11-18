@@ -1,6 +1,6 @@
 # TTS — 云端语音合成
 
-模块 ID：`org.obliviousmic.tts`，版本 1.4.0，Apache-2.0。
+模块 ID `org.obliviousmic.tts`，版本 1.5.0，Apache-2.0。
 
 ```text
 文本输入／ASR／翻译 → TTS → 音频设备输出
@@ -13,12 +13,19 @@
 
 `maximum_audio_seconds` 决定图的播放缓冲预算，仍需停止设备、验证并应用。若新表改变了该值，会拒绝实时切换并保留当前图。配置校验失败不会使运行图退出；更新设置本身不发送计费请求。
 
-仅保留两个云端后端，默认选择百炼；填写密钥后保存设置、验证并应用图。
+默认选择百炼。填写所选服务的密钥后，保存设置、验证并应用图。
 
 | 后端 | 最简配置 |
 | --- | --- |
 | 阿里云百炼（qwen） | API Key、匹配的北京／新加坡地域；默认模型和音色可直接使用 |
 | Azure Speech | Speech Key、区域；可选语言、音色、语速与音调 |
+| DeepSeek TTS（deepseek） | DeepSeek API Key；默认海星（`stella`），可选暗潮（`tide`） |
+
+### DeepSeek TTS
+
+在 `provider` 选择 **DeepSeek TTS**，填写 `DeepSeek API Key`，选择音色。DeepSeek 根据文本自动识别语种。`Filter Markdown` 默认开启，朗读前会去除 Markdown 格式。密钥、音色和此开关均可实时更新。
+
+模块通过 HTTP `POST /v1/tools/tts` 提交每段最终文本，以 24 kHz、16 位单声道 PCM 接收音频。每句接收完成后进入播放队列。网络异常或确认的响应中断会跳过该句，后续新消息仍可合成。使用 DeepSeek 无需安装额外依赖。[DeepSeek 语音合成指南](https://api-docs.deepseek.com/zh-cn/guides/tts/)
 
 ### 百炼模型接口
 
@@ -38,10 +45,10 @@
 [服务端事件](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-server-events)、
 [音色列表](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list)。客户端为独立实现，未复制示例代码。
 
-语言支持自动判断／中文／英文／日文。Azure 语速和音调均为倍率，默认 1，范围 0.5～2。
+百炼和 Azure 的语言支持自动判断／中文／英文／日文。Azure 语速和音调均为倍率，默认 1，范围 0.5～2。
 输出为 24 kHz 单声道 PCM，框架按后续端口转换格式；text 输出成功合成的最终原文。
 不需要模型、声音档案或参考音频。1.2.0 已移除本地合成后端和自动启动服务的实现。
-升级时如原参数表使用已移除的后端，请重新选择百炼或 Azure 并配置密钥，
+升级时如原参数表使用已移除的后端，请重新选择云端后端并配置密钥，
 不会自动把原来的本地语音任务切换为付费云调用。
 
 只有最终且非空的文本段会请求服务；同一段不重复合成。网络请求运行在独立进程，
@@ -60,4 +67,4 @@
 
 原始 Apache-2.0 客户端代码，包含 LICENSE 和 NOTICE，不捆绑模型、供应商 SDK 或密钥。
 所选云服务、音色和生成内容的使用另受供应商条款约束。
-协议测试覆盖两个后端、Azure SSML／语速音调、音频校验、错误脱敏、文本去重和音频时钟。
+协议测试覆盖百炼、Azure 和 DeepSeek、Azure SSML／语速音调、音频校验、错误脱敏、文本去重和音频时钟。

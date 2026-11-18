@@ -22,6 +22,16 @@
       "settings_required": [
         "azure_api_key"
       ]
+    },
+    {
+      "when": {
+        "provider": [
+          "deepseek"
+        ]
+      },
+      "settings_required": [
+        "deepseek_api_key"
+      ]
     }
   ],
   "runtime_resources": []

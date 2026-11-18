@@ -16,7 +16,7 @@
     "any"
   ],
   "module_id": "org.obliviousmic.tts",
-  "module_version": "1.4.0",
+  "module_version": "1.5.0",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
@@ -84,16 +84,19 @@
   ],
   "setup": "setup.json",
   "resource_declaration": "resources.json",
+  "installation": {
+    "direct": true
+  },
   "display_names": {
     "zh-CN": "在线语音合成",
     "en": "Cloud Text-to-Speech",
     "ja": "音声合成"
   },
-  "description": "Converts text to speech using Alibaba Cloud Bailian or Azure Speech. Configure a service key, language and voice; Azure also supports adjustable speaking rate and pitch.",
+  "description": "Converts text to speech using Alibaba Cloud Bailian, Azure Speech or DeepSeek TTS. Requires the selected service's API key.",
   "descriptions": {
-    "zh-CN": "将文本合成为语音，支持阿里云百炼和 Azure Speech。需配置服务密钥，可选择语言与音色；Azure 还支持语速和音调调节。",
-    "en": "Converts text to speech using Alibaba Cloud Bailian or Azure Speech. Configure a service key, language and voice; Azure also supports adjustable speaking rate and pitch.",
-    "ja": "Alibaba Cloud 百錬または Azure Speech でテキストを音声に変換します。サービスキー・言語・声を設定でき、Azure では速度と音程も調整できます。"
+    "zh-CN": "将文本合成为语音，支持阿里云百炼、Azure Speech 和 DeepSeek TTS。需要配置所选服务的 API 密钥。",
+    "en": "Converts text to speech using Alibaba Cloud Bailian, Azure Speech or DeepSeek TTS. Requires the selected service's API key.",
+    "ja": "Alibaba Cloud 百錬、Azure Speech、DeepSeek TTS でテキストを音声に変換します。選択したサービスの API キーが必要です。"
   },
   "keywords": [
     "tts",

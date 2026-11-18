@@ -10,4 +10,5 @@ https://help.aliyun.com/zh/model-studio/qwen-audio-tts-server-events
 websockets is a separately installed BSD-3-Clause dependency; its code is not bundled.
 Azure API: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech
 Azure prosody: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup-voice#adjust-prosody
+DeepSeek TTS API: https://api-docs.deepseek.com/zh-cn/api/tts/
 Cloud provider terms, service billing and selected voice terms apply separately.

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded REST clients, with no credential-bearing redirects or automatic retries."""
 
+import http.client
 import io
 import json
 import math
@@ -62,11 +63,38 @@ def validate_config(config):
                 or not 0.5 <= value <= maximum
             ):
                 raise TTSError("tts_azure_prosody_invalid")
-    if provider not in {"qwen", "azure"}:
+    if provider == "deepseek" and not config.get("deepseek_api_key", "").strip():
+        raise TTSError("tts_deepseek_api_key_required")
+    if provider not in {"qwen", "azure", "deepseek"}:
         raise TTSError("tts_provider_unknown")
-    for key in ("qwen_api_key", "azure_api_key"):
-        if any(ord(c) < 32 or ord(c) > 126 for c in config[key]):
+    for key in ("qwen_api_key", "azure_api_key", "deepseek_api_key"):
+        if any(ord(c) < 32 or ord(c) > 126 for c in config.get(key, "")):
             raise TTSError("tts_api_key_contains_invalid_characters")
+
+
+def decode_pcm(data):
+    if not data or len(data) % 2:
+        raise TTSError("tts_audio_response_invalid")
+    return np.frombuffer(data, dtype="<i2").astype(np.float32).reshape(-1, 1) / 32768
+
+
+def read_audio_stream(response, content_type, limit, deadline):
+    if response.headers.get_content_type() != content_type:
+        raise TTSError("tts_audio_response_invalid")
+    data = bytearray()
+    while len(data) <= limit:
+        if time.monotonic() >= deadline:
+            raise TTSError("tts_request_timeout")
+        chunk = response.read1(min(65536, limit + 1 - len(data)))
+        if not chunk:
+            if time.monotonic() >= deadline:
+                raise TTSError("tts_request_timeout")
+            # A short fixed-length body can return EOF without raising IncompleteRead.
+            if response.length:
+                raise TTSError("tts_provider_unavailable_or_timeout")
+            return data
+        data.extend(chunk)
+    raise TTSError("tts_response_exceeds_limit")
 
 
 class Client:
@@ -76,7 +104,9 @@ class Client:
         self.open = opener or urllib.request.build_opener(NoRedirects()).open
         self.websocket_connect = websocket_connect
 
-    def _request(self, url, deadline, *, payload=None, headers=None, limit=MAX_AUDIO_BYTES):
+    def _request(
+        self, url, deadline, *, payload=None, headers=None, limit=MAX_AUDIO_BYTES, content_type=None
+    ):
         remaining = min(self.config["request_timeout_seconds"], deadline - time.monotonic())
         if remaining <= 0:
             raise TTSError("tts_request_timeout")
@@ -85,6 +115,8 @@ class Client:
         )
         try:
             with self.open(request, timeout=remaining) as response:
+                if content_type is not None:
+                    return read_audio_stream(response, content_type, limit, deadline)
                 data = response.read(limit + 1)
                 if len(data) > limit:
                     raise TTSError("tts_response_exceeds_limit")
@@ -94,15 +126,35 @@ class Client:
             code = exc.code
             exc.close()
             raise TTSError("tts_provider_http_" + str(code)) from None
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except (http.client.HTTPException, OSError):
             raise TTSError("tts_provider_unavailable_or_timeout") from None
 
     def synthesize(self, text, observed_language="auto"):
         config = self.config
         if not text.strip() or len(text) > config["maximum_text_characters"]:
             raise TTSError("tts_text_empty_or_too_long")
-        language = language_for(text, config["language"], observed_language)
         deadline = time.monotonic() + config["request_timeout_seconds"]
+        if config["provider"] == "deepseek":
+            payload = {
+                "text": text,
+                "voice_id": config["deepseek_voice_id"],
+                "format": "pcm",
+                "filter_markdown": config["deepseek_filter_markdown"],
+            }
+            pcm = self._request(
+                "https://api.deepseek.com/v1/tools/tts",
+                deadline,
+                payload=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={
+                    "Authorization": "Bearer " + config["deepseek_api_key"],
+                    "Content-Type": "application/json",
+                    "Accept": "audio/pcm",
+                },
+                limit=config["maximum_audio_seconds"] * 24000 * 2,
+                content_type="audio/pcm",
+            )
+            return decode_pcm(pcm)
+        language = language_for(text, config["language"], observed_language)
         if config["provider"] == "qwen":
             if config["qwen_model"].startswith("qwen-audio-") and "-tts-" in config["qwen_model"]:
                 try:

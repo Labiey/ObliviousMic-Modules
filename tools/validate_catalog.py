@@ -6,15 +6,20 @@ import json
 import tempfile
 from pathlib import Path
 
-from tools.build_module import build
-from tools.catalog_network import REPOSITORY_ID, ENTRY_NAMES
 from jsonschema import Draft202012Validator
+
+from tools.build_module import build
+from tools.catalog_network import ENTRY_NAMES, REPOSITORY_ID
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def validate(path=None, *, metadata_only=False):
-    catalog = json.loads(Path(path or ROOT / "catalog/index.json").read_text("utf-8"))
+    published = ROOT / "catalog/index.json"
+    catalog_path = Path(path or published).resolve()
+    catalog = json.loads(catalog_path.read_text("utf-8"))
+    schema = json.loads((ROOT / "schemas/obliviousmic-module-v1.json").read_text("utf-8"))
+    validator = Draft202012Validator(schema)
     assert (
         catalog["catalog_version"] == 1 and catalog["repository"] == "Labiey/ObliviousMic-Modules"
     )
@@ -23,18 +28,37 @@ def validate(path=None, *, metadata_only=False):
     for item in catalog["modules"]:
         name = item["name"]
         folder = ROOT / "modules" / name
+        internal = json.loads((folder / ENTRY_NAMES["module"]).read_text("utf-8"))
+        validator.validate(internal)
+        assert "distribution" not in internal and internal["module_id"] == item["module_id"]
         if item.get("declaration", {}).get("distribution"):
             declared = item["declaration"]
-            schema = json.loads((ROOT / "schemas/obliviousmic-module-v1.json").read_text("utf-8"))
-            Draft202012Validator(schema).validate(declared)
-            internal = json.loads((folder / ENTRY_NAMES["module"]).read_text("utf-8"))
-            assert {k: v for k, v in declared.items() if k != "distribution"} == internal
+            validator.validate(declared)
+            assert declared["module_id"] == item["module_id"]
+            assert declared["module_version"] == item["version"] and declared["api"] == item["api"]
+            if (
+                metadata_only
+                and catalog_path == published
+                and internal["module_version"] != item["version"]
+            ):
+                # Published declarations stay pinned while the next version is in development.
+                source_version = tuple(map(int, internal["module_version"].split(".")))
+                release_version = tuple(map(int, item["version"].split(".")))
+                assert source_version > release_version
+            else:
+                assert {k: v for k, v in declared.items() if k != "distribution"} == internal
             distribution = declared["distribution"]
             assert catalog["repository_id"] == distribution["repository_id"] == REPOSITORY_ID
-            assert (distribution["bytes"], distribution["sha256"], distribution["url"]) == (item["bytes"], item["sha256"], item["download_url"])
+            assert (distribution["bytes"], distribution["sha256"], distribution["url"]) == (
+                item["bytes"],
+                item["sha256"],
+                item["download_url"],
+            )
             declaration_path = ROOT / item["declaration_path"]
-            if Path(path or ROOT / "catalog/index.json").resolve() == (ROOT / "catalog/index.json").resolve():
+            if catalog_path == published:
                 assert json.loads(declaration_path.read_text("utf-8")) == declared
+        else:
+            assert internal["module_version"] == item["version"] and internal["api"] == item["api"]
         assert name in {
             "campplus",
             "bsrnn",
@@ -57,8 +81,8 @@ def validate(path=None, *, metadata_only=False):
                 item["module_id"] == package["module_id"] and item["version"] == package["version"]
             )
         assert (folder / "LICENSE").is_file() and (folder / "NOTICE").is_file()
-        for path in folder.rglob("*.py"):
-            ast.parse(path.read_text("utf-8-sig"))
+        for source_path in folder.rglob("*.py"):
+            ast.parse(source_path.read_text("utf-8-sig"))
         resources = json.loads((folder / "resources.json").read_text("utf-8"))["assets"]
         for resource in resources:
             if resource["auto_download"]:

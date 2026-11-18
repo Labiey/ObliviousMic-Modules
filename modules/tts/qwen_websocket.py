@@ -5,14 +5,13 @@ import json
 import time
 import uuid
 
-import numpy as np
 from websockets.exceptions import ConnectionClosed, InvalidStatus, WebSocketException
 from websockets.sync.client import connect
 
 try:
-    from .providers import TTSError
+    from .providers import TTSError, decode_pcm
 except ImportError:
-    from providers import TTSError
+    from providers import TTSError, decode_pcm
 
 
 def synthesize(config, text, language, deadline, connector=None):
@@ -121,9 +120,7 @@ def synthesize(config, text, language, deadline, connector=None):
                     send(ws, "continue-task", {"input": {"text": text}})
                     send(ws, "finish-task", {"input": {}})
                 elif kind == "task-finished" and started:
-                    if not pcm or len(pcm) % 2:
-                        raise TTSError("tts_audio_response_invalid")
-                    return np.frombuffer(pcm, dtype="<i2").astype(np.float32).reshape(-1, 1) / 32768
+                    return decode_pcm(pcm)
                 elif kind != "result-generated" or not started:
                     raise TTSError("tts_qwen_stream_invalid")
             raise TTSError("tts_response_exceeds_limit")
