@@ -9,13 +9,13 @@ security verdict. See [installation declarations and preparation requirements](d
 
 | Module | Installation | First use | Weight license |
 | --- | --- | --- | --- |
-| [DPDFNet Denoise](modules/denoise/README.md) | Installer includes both pinned ONNX models | Light / Enhanced, 48 kHz CPU; no enrollment or manual paths | Official Ceva-IP model card and source: Apache-2.0 |
-| CAM++ | Release installer includes verified public ONNX | Select/create a profile and provide at least 3 seconds of suitable speech | Upstream ModelScope v1.0.0 declares Apache-2.0; download from sherpa-onnx, SHA-256 pinned |
-| BSRNN | Release installer includes public CAM++ only | Import an authorized compatible template once; provide suitable speech (at least 4 seconds); registration and baking run together | Current REAL-TSE checkpoint permission is unresolved. No weights, automatic download or checkpoint redistribution is supplied |
-| ASR Whisper | Release installer includes all four pinned Whisper resources | CPU/int8 defaults; automatic Chinese/English/Japanese detection | Whisper conversion model card: MIT; faster-whisper/CTranslate2: MIT |
+| [DPDFNet Denoise](docs/guides/DPDFNET_DENOISE_ZH_CN.md) | Installer includes both pinned ONNX models | Light / Enhanced, 48 kHz CPU; no enrollment or manual paths | Official Ceva-IP model card and source: Apache-2.0 |
+| [CAM++](docs/guides/CAMPLUS_ZH_CN.md) | Release installer includes verified public ONNX | Select a parameter table and provide at least 3 seconds of suitable speech | Upstream ModelScope v1.0.0 declares Apache-2.0; download from sherpa-onnx, SHA-256 pinned |
+| [BSRNN](docs/guides/BSRNN_ZH_CN.md) | Release installer includes the public speaker model used for enrollment | Import an authorized compatible template; provide suitable speech (at least 4 seconds); registration and baking run together | Current REAL-TSE template redistribution permission is unresolved |
+| [Whisper](docs/guides/ASR_WHISPER_ZH_CN.md) | Release installer includes all four pinned Whisper resources | CPU/int8 defaults; automatic Chinese/English/Japanese detection | Whisper conversion model card: MIT; faster-whisper/CTranslate2: MIT |
 | [ASR API](modules/asr_api/README.md) | Client-only installer, no models | OpenAI-compatible key/base/model, Azure Speech key/region or Bailian key/region | Original Apache-2.0 client; selected service and model terms remain separate |
 | [TTS](modules/tts/README.md) | Release installer | Bailian or Azure key and region, or DeepSeek API key (1.5.0+) | Adapter Apache-2.0; cloud, model and voice terms remain separate |
-| Subtitles | Release installer | Windows floating window, no voice profile or model | Original Apache-2.0 code; Python/Tk runtime supplied separately |
+| [Subtitles](docs/guides/SUBTITLES_ZH_CN.md) | Release installer | Windows floating window, no voice profile or model | Original Apache-2.0 code; Python/Tk runtime supplied separately |
 | [Text Translation](modules/translate/README.md) | Release installer | Microsoft by default without a key; 13 web engines, 12 traditional API engines, one OpenAI-compatible interface | Combined module GPL-3.0; pinned LunaTranslator engine sources, no model weights |
 
 Broadcast is no longer maintained or recommended as an official module. Its third-party extraction
@@ -40,7 +40,7 @@ Packages are published as GitHub Actions artifacts and per-module GitHub Release
 Catalog entries pin package SHA-256 and size. `resources.json` identifies bundled model payloads, pinned fallback sources and separate weight licenses;
 `setup.json` declares automatic bindings and first-use actions. [Package format](docs/module-format.md).
 
-Prepare all nine modules in an ignored staging directory before publishing:
+Prepare the module bundles in an ignored staging directory before publishing:
 
 ```powershell
 python -m tools.prepare_catalog
