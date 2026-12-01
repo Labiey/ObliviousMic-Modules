@@ -22,6 +22,14 @@
     "architectures"
   ],
   "properties": {
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direct"],
+      "properties": {
+        "direct": {"type": "boolean"}
+      }
+    },
     "module_id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
@@ -191,11 +199,19 @@
                 "type": "integer",
                 "minimum": 1
               },
+              "metadata_schema": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+              },
               "optional": {
                 "type": "boolean"
               }
             },
             "allOf": [
+              {
+                "if": { "required": ["metadata_schema"] },
+                "then": { "properties": { "kind": { "const": "metadata" } } }
+              },
               {
                 "if": {
                   "properties": {
@@ -322,11 +338,19 @@
                 "type": "integer",
                 "minimum": 1
               },
+              "metadata_schema": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+              },
               "optional": {
                 "type": "boolean"
               }
             },
             "allOf": [
+              {
+                "if": { "required": ["metadata_schema"] },
+                "then": { "properties": { "kind": { "const": "metadata" } } }
+              },
               {
                 "if": {
                   "properties": {
@@ -668,18 +692,6 @@
     "resource_declaration": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_.-]+\\.json$"
-    },
-    "installation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "direct"
-      ],
-      "properties": {
-        "direct": {
-          "type": "boolean"
-        }
-      }
     }
   }
 }
