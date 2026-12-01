@@ -2,9 +2,12 @@ from fractions import Fraction
 from types import SimpleNamespace
 
 import numpy as np
+from obliviousmic.adapters import PythonAdapter
 from obliviousmic.sdk import (
     AudioFormat,
     AudioPacket,
+    Manifest,
+    ModuleRegistration,
     PortBundle,
     PrepareContext,
     StreamContext,
@@ -17,9 +20,11 @@ from modules.asr.runtime import Module
 class Recognizer:
     def __init__(self):
         self.calls = []
+        self.languages = []
 
     def transcribe(self, samples, language):
         self.calls.append(samples.copy())
+        self.languages.append(language)
         return (SimpleNamespace(start=0, end=len(samples) / 16000, text="你好 world 日本語"),), "zh"
 
 
@@ -85,6 +90,26 @@ def test_long_speech_is_bounded_and_epoch_reset_discards_old_audio():
     send(module, 0.1, 4000)
     assert module.flush().outputs.ports["text"][0].epoch_id == 1
     module.dispose()
+
+
+def test_hot_language_applies_to_next_recognition_and_keeps_buffered_audio():
+    recognizer = Recognizer()
+    module = Module(lambda: recognizer)
+    adapter = PythonAdapter(
+        ModuleRegistration(Manifest(Module.MANIFEST), Module.SCHEMA, lambda: module), "asr"
+    )
+    adapter.prepare(PrepareContext("asr", {"audio": AudioFormat(16000)}, {}), {})
+    adapter.start(StreamContext())
+    try:
+        assert not send(adapter, 0.2, 4000)
+        adapter.update_parameters({"language": "ja"}, expected_revision=0)
+        assert adapter.parameter_revision == 0
+        result = send(adapter, 0, 8000, 4000)
+        assert len(result) == 1 and recognizer.languages == ["ja"]
+        np.testing.assert_allclose(recognizer.calls[0][:4000], 0.2)
+        assert module.processor is recognizer and adapter.parameter_revision == 1
+    finally:
+        adapter.dispose()
 
 
 def test_backend_progress_disables_only_its_own_monitor():

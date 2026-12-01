@@ -5,7 +5,7 @@
     "language": {
       "type": "string",
       "default": "auto",
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "enum": [
         "auto",
         "zh",
