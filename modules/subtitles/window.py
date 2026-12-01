@@ -24,6 +24,21 @@ def coalesce(inbox, value):
                 pass
 
 
+def update_geometry(root, config, previous_position):
+    screen_width, screen_height = root.winfo_screenwidth(), root.winfo_screenheight()
+    width = min(int(config["width"]), screen_width - 20)
+    font_size = int(config["font_size"])
+    height = min(screen_height - 20, max(130, int(font_size * 5.2 + 38)))
+    position = config["position"]
+    geometry = f"{width}x{height}"
+    if position != previous_position:
+        x = (screen_width - width) // 2
+        y = 35 if position == "top" else screen_height - height - 60
+        geometry += f"+{max(0, x)}+{max(0, y)}"
+    root.geometry(geometry)
+    return position
+
+
 def main():
     import tkinter as tk
 
@@ -52,7 +67,7 @@ def main():
     )
     body.pack(fill="both", expand=True, padx=16, pady=(4, 12))
     body.configure(state="disabled")
-    state = {"generation": -1, "clear_job": None, "placed": False, "hidden": False, "hotkey": None}
+    state = {"generation": -1, "clear_job": None, "position": None, "hidden": False, "hotkey": None}
     hooks = []
     toggles = threading.Event()
 
@@ -186,15 +201,7 @@ def main():
                 hooks.append(hook)
                 state["hotkey"] = hotkey
             font_size = int(config["font_size"])
-            width = min(int(config["width"]), root.winfo_screenwidth() - 20)
-            height = min(root.winfo_screenheight() - 20, max(130, int(font_size * 5.2 + 38)))
-            if not state["placed"]:
-                x = (root.winfo_screenwidth() - width) // 2
-                y = 35 if config["position"] == "top" else root.winfo_screenheight() - height - 60
-                root.geometry(f"{width}x{height}+{max(0, x)}+{max(0, y)}")
-                state["placed"] = True
-            else:
-                root.geometry(f"{width}x{height}")
+            state["position"] = update_geometry(root, config, state["position"])
             root.attributes("-alpha", float(config["opacity"]))
             body.configure(font=("Microsoft YaHei UI", font_size))
             text = latest.get("text", "")

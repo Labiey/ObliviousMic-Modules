@@ -31,7 +31,7 @@
     "width": {
       "type": "integer",
       "default": 960,
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "minimum": 320,
       "maximum": 2400,
       "advanced": true
@@ -39,7 +39,7 @@
     "position": {
       "type": "string",
       "default": "bottom",
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "enum": [
         "bottom",
         "top"

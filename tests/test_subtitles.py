@@ -1,4 +1,5 @@
 from fractions import Fraction
+from types import SimpleNamespace
 
 import pytest
 from obliviousmic.sdk import PortBundle, PrepareContext, StreamContext, TextSegment
@@ -53,8 +54,12 @@ def test_overlay_is_lazy_deduplicates_revisions_and_passes_text_unchanged():
     assert len(sessions[0].updates) == 1
     module.process(text(1))
     assert sessions[0].updates[-1]["revision"] == 1
-    module.update_parameters({"font_size": 40})
-    assert sessions[0].updates[-1]["config"]["font_size"] == 40
+    change = {"font_size": 40, "width": 800, "position": "top"}
+    assert all(Module.SCHEMA["properties"][key]["apply_policy"] == "hot" for key in change)
+    module.update_parameters(change)
+    config = sessions[0].updates[-1]["config"]
+    assert {key: config[key] for key in change} == change
+    assert len(sessions) == 1 and sessions[0].updates[-1]["revision"] == 1
     assert sessions[0].updates[0]["config"]["font_size"] == 28
     module.reset("epoch")
     assert sessions[0].updates[-1]["text"] == ""
@@ -62,6 +67,22 @@ def test_overlay_is_lazy_deduplicates_revisions_and_passes_text_unchanged():
     assert sessions[0].updates[-1]["revision"] == 0
     module.dispose()
     assert sessions[0].closed
+
+
+def test_subtitle_window_repositions_only_when_dock_position_changes():
+    from modules.subtitles.window import update_geometry
+
+    placements = []
+    root = SimpleNamespace(
+        winfo_screenwidth=lambda: 1920,
+        winfo_screenheight=lambda: 1080,
+        geometry=placements.append,
+    )
+    config = {"width": 960, "font_size": 28, "position": "bottom"}
+    position = update_geometry(root, config, None)
+    position = update_geometry(root, {**config, "width": 800}, position)
+    update_geometry(root, {**config, "width": 800, "position": "top"}, position)
+    assert placements == ["960x183+480+837", "800x183", "800x183+560+35"]
 
 
 def test_user_closed_window_does_not_reopen_until_enabled_again():
