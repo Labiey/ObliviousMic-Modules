@@ -44,6 +44,7 @@ def identity_factory(context, config):
         window_ms=config["window_ms"],
         hop_ms=config["hop_ms"],
         veto_window_ms=config["veto_window_ms"],
+        silence_floor_dbfs=config["silence_floor_dbfs"],
     )
 
 
@@ -115,6 +116,33 @@ def test_identity_threshold_hot_update_preserves_session_and_rejects_invalid_pai
     assert any(states) and len(calls) == 1
     assert adapter.parameter_revision == 1
     adapter.dispose()
+
+
+def test_inference_silence_floor_updates_without_discarding_the_window():
+    registry = ModuleRegistry()
+    register_models(registry, identity_factory=identity_factory)
+    adapter = PythonAdapter(registry.get("org.obliviousmic.campplus"), "cam")
+    adapter.prepare(
+        PrepareContext("cam", {"audio": AudioFormat(16000)}, {}),
+        {"window_ms": 200, "veto_window_ms": 200, "hop_ms": 10, "silence_floor_dbfs": -30},
+    )
+    adapter.start(StreamContext())
+    samples = np.full((160, 1), 0.02, np.float32)
+
+    def step(index):
+        packet = AudioPacket(samples, AudioFormat(16000), Fraction(index, 100))
+        adapter.process(PortBundle.audio(packet))
+
+    try:
+        for index in range(20):
+            step(index)
+        assert adapter.report_monitor()["score"] == 0.0
+        adapter.update_parameters({"silence_floor_dbfs": -50}, expected_revision=0)
+        step(20)
+        assert adapter.parameter_revision == 1
+        assert adapter.report_monitor()["score"] == pytest.approx(1.0)
+    finally:
+        adapter.dispose()
 
 
 def test_private_parallel_graph_has_no_unverified_raw_fallback_and_keeps_eos_length():

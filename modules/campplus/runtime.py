@@ -114,10 +114,12 @@ class Module(ModelModule):
         }
 
     def update_parameters(self, change):
-        if set(change) - self.POLICY_FIELDS:
+        if set(change) - (self.POLICY_FIELDS | {"silence_floor_dbfs"}):
             raise ValueError("model settings require reprepare")
         candidate = {**self.config, **change}
         policy = self.policy_config(candidate)
+        if "silence_floor_dbfs" in change:
+            self.processor.silence_floor_dbfs = candidate["silence_floor_dbfs"]
         self.config, self.policy_settings = candidate, policy
         self.policy._config = policy  # preserve EMA and state across hot updates
 
@@ -192,5 +194,7 @@ class Module(ModelModule):
 
 
 # Package declarations are the source of truth for both bundled and source use.
-Module.MANIFEST = json.loads(Path(__file__).with_name("obliviousmic.module.json").read_text("utf-8"))
+Module.MANIFEST = json.loads(
+    Path(__file__).with_name("obliviousmic.module.json").read_text("utf-8")
+)
 Module.SCHEMA = json.loads(Path(__file__).with_name("settings.schema.json").read_text("utf-8"))

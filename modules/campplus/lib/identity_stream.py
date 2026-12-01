@@ -370,12 +370,7 @@ class SlidingIdentityProvider:
                 raise IdentityStreamError(
                     f"veto_window_ms must be >= hop_ms; got {veto_window_ms!r} < {hop_ms!r}"
                 )
-        if isinstance(silence_floor_dbfs, bool) or not isinstance(silence_floor_dbfs, (int, float)):
-            raise IdentityStreamError(
-                f"silence_floor_dbfs must be a finite number; got {silence_floor_dbfs!r}"
-            )
-        if not math.isfinite(float(silence_floor_dbfs)):
-            raise IdentityStreamError("silence_floor_dbfs must be finite")
+        self.silence_floor_dbfs = silence_floor_dbfs
         if embedder is not None and not callable(getattr(embedder, "embed", None)):
             raise IdentityStreamError("embedder must expose an embed(audio) callable")
 
@@ -385,7 +380,6 @@ class SlidingIdentityProvider:
         self._frame_samples = int(frame_samples)
         self._window_ms = int(window_ms)
         self._hop_ms = int(hop_ms)
-        self._silence_floor_dbfs = float(silence_floor_dbfs)
         self._veto_window_ms: int | None = None if veto_window_ms is None else int(veto_window_ms)
 
         self._window_samples = int(round(self._window_ms * self._sample_rate / 1000.0))
@@ -408,7 +402,7 @@ class SlidingIdentityProvider:
         self._frames = 0
 
     # ------------------------------------------------------------------
-    # Configuration (read-only)
+    # Configuration
     # ------------------------------------------------------------------
 
     @property
@@ -426,6 +420,15 @@ class SlidingIdentityProvider:
     @property
     def silence_floor_dbfs(self) -> float:
         return self._silence_floor_dbfs
+
+    @silence_floor_dbfs.setter
+    def silence_floor_dbfs(self, value: float) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise IdentityStreamError(f"silence_floor_dbfs must be a finite number; got {value!r}")
+        threshold = float(value)
+        if not math.isfinite(threshold):
+            raise IdentityStreamError("silence_floor_dbfs must be finite")
+        self._silence_floor_dbfs = threshold
 
     @property
     def sample_rate(self) -> int:

@@ -201,7 +201,7 @@
     "silence_floor_dbfs": {
       "type": "number",
       "default": -55,
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "minimum": -100,
       "maximum": 0,
       "advanced": true
