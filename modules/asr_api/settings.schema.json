@@ -48,7 +48,7 @@
     "model": {
       "type": "string",
       "default": "whisper-1",
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "maxLength": 200,
       "visible_when": {
         "provider": [
@@ -59,7 +59,7 @@
     "language": {
       "type": "string",
       "default": "auto",
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "enum": [
         "auto",
         "zh",
@@ -100,7 +100,7 @@
     "azure_language": {
       "type": "string",
       "default": "zh-CN",
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "enum": [
         "zh-CN",
         "en-US",
@@ -167,7 +167,7 @@
       "type": "string",
       "default": "qwen3-asr-flash",
       "maxLength": 200,
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "visible_when": {
         "provider": [
           "bailian"
@@ -190,7 +190,7 @@
       "type": "boolean",
       "default": false,
       "advanced": true,
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "visible_when": {
         "provider": [
           "bailian"
@@ -236,7 +236,7 @@
     "request_timeout_seconds": {
       "type": "integer",
       "default": 15,
-      "apply_policy": "reprepare",
+      "apply_policy": "hot",
       "minimum": 2,
       "maximum": 30,
       "advanced": true,

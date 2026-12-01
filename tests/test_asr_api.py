@@ -18,6 +18,7 @@ from obliviousmic.sdk import (
     AudioPacket,
     PortBundle,
     PrepareContext,
+    PublicModuleError,
     StreamContext,
     TextSegment,
 )
@@ -406,7 +407,7 @@ def test_redirect_is_not_followed_with_audio_or_credentials():
     assert calls == ["/v1/audio/transcriptions"]
 
 
-def test_installed_network_worker_has_no_model_or_warmup_and_exits_after_use(tmp_path):
+def test_installed_worker_switches_live_settings_without_warmup_or_losing_audio(tmp_path):
     from obliviousmic.plugin_manager import PluginManager
     from obliviousmic.sdk import ModuleRegistry
 
@@ -434,9 +435,12 @@ def test_installed_network_worker_has_no_model_or_warmup_and_exits_after_use(tmp
         try:
             module.prepare(
                 PrepareContext("cloud", {"audio": AudioFormat(16000)}, {}),
-                config(base_url=f"http://127.0.0.1:{http.server_port}/v1"),
+                config(
+                    base_url=f"http://127.0.0.1:{http.server_port}/v1", request_timeout_seconds=2
+                ),
             )
             process = module.worker.worker
+            assert module.worker.timeout == 5
             assert "fixture-key" not in " ".join(process.args) and calls == []
             module.start(StreamContext())
             silence = tuple(
@@ -448,8 +452,18 @@ def test_installed_network_worker_has_no_model_or_warmup_and_exits_after_use(tmp
             assert not module.process(PortBundle({"audio": silence})).ports["text"]
             assert calls == []
             send(module, np.full(4000, 0.1, np.float32), start=22400)
+            with pytest.raises(PublicModuleError, match="asr_api_model_required"):
+                module.update_parameters({"model": " "})
+            with pytest.raises(ValueError, match="reprepare"):
+                module.update_parameters({"max_segment_seconds": 1})
+            changes = {"model": "updated-model", "language": "ja", "request_timeout_seconds": 30}
+            assert all(module.SCHEMA["properties"][key]["apply_policy"] == "hot" for key in changes)
+            module.update_parameters(changes)
+            assert module.worker.worker is process and module.worker.timeout == 33 and not calls
             result = module.flush().outputs.ports["text"]
             assert TextSegment.from_packet(result[0]).text == "hello" and len(calls) == 1
+            assert b'name="model"\r\n\r\nupdated-model\r\n' in calls[0]
+            assert b'name="language"\r\n\r\nja\r\n' in calls[0]
         finally:
             module.dispose()
         assert process.poll() is not None

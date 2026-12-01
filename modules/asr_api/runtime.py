@@ -46,10 +46,11 @@ class Module:
 
     def prepare(self, context, config):
         self.dispose()
-        validate_config(config)
+        self.validate_parameters(config)
+        self.config = dict(config)
         try:
             self.worker = ProcessModule(
-                worker_command(), timeout=config["request_timeout_seconds"] + 3
+                worker_command(), timeout=self.config["request_timeout_seconds"] + 3
             )
             self.worker.prepare(
                 PrepareContext(
@@ -77,7 +78,18 @@ class Module:
         return self.worker._call("report_monitor")
 
     def update_parameters(self, change):
-        raise ValueError("ASR API settings require reprepare")
+        properties = self.SCHEMA["properties"]
+        if any(properties.get(key, {}).get("apply_policy") != "hot" for key in change):
+            raise ValueError("ASR API settings require reprepare")
+        config = {**self.config, **change}
+        self.validate_parameters(config)
+        timeout = config["request_timeout_seconds"] + 3
+        self.worker.update_parameters(change)
+        self.worker.timeout = timeout
+        self.config = config
+
+    def validate_parameters(self, config):
+        validate_config(config)
 
     def reset(self, reason):
         self.worker.reset(reason)

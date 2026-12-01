@@ -146,7 +146,9 @@ class Module:
         return Latency(Fraction(self.config["max_segment_seconds"]), "variable")
 
     def update_parameters(self, change):
-        raise ValueError("ASR API settings require reprepare")
+        config = {**self.config, **change}
+        self.client = self.client_factory(config)
+        self.config = config
 
     def stop(self):
         self.reset("stop")
