@@ -32,6 +32,7 @@
       "type": "integer",
       "default": 960,
       "apply_policy": "hot",
+      "workbench_control": "field",
       "minimum": 320,
       "maximum": 2400,
       "advanced": true
@@ -40,6 +41,7 @@
       "type": "string",
       "default": "bottom",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "bottom",
         "top"

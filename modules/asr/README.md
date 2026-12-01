@@ -9,6 +9,10 @@ Processing is asynchronous in realtime graphs, and EOS drains the remaining voic
 No audio is uploaded; transcript packets are private by default and are not written to logs.
 Requires the framework's named text endpoints and quantized resource reservations.
 
+In the live audio workbench, recognition language is the quick control. The
+change takes effect for the next recognition request after the current request finishes.
+See [Live audio workbench](../../docs/module-format.md#live-audio-workbench).
+
 ## Release payload policy (2026-10-22)
 
 The full MIT license and upstream model card are in licenses/whisper/. Runtime dependencies are installed separately.

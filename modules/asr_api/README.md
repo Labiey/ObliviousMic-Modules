@@ -1,6 +1,6 @@
 # ASR API — 远端语音识别
 
-模块 ID：`org.obliviousmic.asr_api`，版本 1.1.2，Apache-2.0。
+模块 ID：`org.obliviousmic.asr_api`，版本 1.1.4，Apache-2.0。
 不下载模型或保存录音。将图中的语音段提交给用户选择的服务，输出最终识别文本。
 与本地 **ASR Whisper**（原 ID `org.obliviousmic.asr`）是两个独立模块。
 
@@ -37,6 +37,10 @@ OpenAI 兼容接口可自动识别语言，也可指定中、英、日。
 所选模型需支持此同步 Qwen ASR 协议；不把实时 WebSocket 或异步文件转写模型混用于该接口。
 
 ## 分段与参数
+
+实时音频工作台卡片显示当前供应商的识别语言和请求超时。点击「全部 N 项」
+可展开该供应商适用的所有实时参数。供应商和分段参数在重新应用处理图后生效。
+见 [实时音频工作台](../../docs/module-format.md#live-audio-workbench)。
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |

@@ -167,6 +167,7 @@
       "type": "string",
       "default": "auto",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "auto",
         "zh",
@@ -186,6 +187,7 @@
       "type": "string",
       "default": "en",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "zh",
         "zh-Hant",

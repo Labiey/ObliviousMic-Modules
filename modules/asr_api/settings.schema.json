@@ -60,6 +60,7 @@
       "type": "string",
       "default": "auto",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "auto",
         "zh",
@@ -101,6 +102,7 @@
       "type": "string",
       "default": "zh-CN",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "zh-CN",
         "en-US",
@@ -237,6 +239,7 @@
       "type": "integer",
       "default": 15,
       "apply_policy": "hot",
+      "workbench_control": "field",
       "minimum": 2,
       "maximum": 30,
       "advanced": true,

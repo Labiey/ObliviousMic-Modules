@@ -6,6 +6,7 @@
       "type": "string",
       "default": "auto",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "auto",
         "zh",

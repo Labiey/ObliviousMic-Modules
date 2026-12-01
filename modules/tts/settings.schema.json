@@ -67,6 +67,7 @@
       "type": "string",
       "default": "",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "visible_when": {
         "provider": [
           "qwen"
@@ -120,6 +121,7 @@
       "type": "string",
       "default": "",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "advanced": true,
       "visible_when": {
         "provider": [
@@ -181,6 +183,7 @@
       "title": "DeepSeek Voice",
       "default": "stella",
       "apply_policy": "hot",
+      "workbench_control": "field",
       "enum": [
         "stella",
         "tide"

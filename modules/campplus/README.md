@@ -41,3 +41,7 @@ When upgrading an existing graph, replace its old CAM++ node with the new module
 connect decision to Gate.control and choose a new Gate parameter table. Move any
 custom identity thresholds from the old Gate table into CAM++ before applying.
 Shared voice/model archives remain available; re-enrollment is not needed.
+
+The live audio workbench exposes the inference silence floor as a knob.
+“All N parameters” also includes the other hot identity controls and time thresholds.
+See [Live audio workbench](../../docs/module-format.md#live-audio-workbench).

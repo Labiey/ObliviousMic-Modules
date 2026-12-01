@@ -28,7 +28,9 @@
       "default": 1,
       "minimum": 0,
       "maximum": 1,
-      "apply_policy": "hot"
+      "apply_policy": "hot",
+      "workbench_control": "knob",
+      "ui_step": 0.01
     },
     "threads": {
       "type": "integer",

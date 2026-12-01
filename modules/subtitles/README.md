@@ -7,6 +7,9 @@ With a shortcut it starts with the session, even before text arrives. Hidden win
 updates without reopening; pressing the shortcut again shows the current caption without taking focus.
 Drag its header to move it. With a shortcut, × hides the window so it can be reopened; otherwise × closes it.
 Font, opacity, timeout and click-through are configurable. Closing the window suppresses further display until the module restarts.
+The live audio workbench shows window width and top/bottom position as quick controls.
+“All N parameters” includes the remaining live display options. Hotkey and offline display
+settings take effect after reapplying the graph. See [Live audio workbench](../../docs/module-format.md#live-audio-workbench).
 Text is passed downstream unchanged, allowing captions and TTS on the same graph.
 Offline jobs do not open a window unless show_in_offline is explicitly enabled.
 The GUI runs in an owned process, using bounded queues; excess display updates coalesce to the latest caption.
