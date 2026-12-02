@@ -16,7 +16,7 @@
     "any"
   ],
   "module_id": "org.obliviousmic.translate",
-  "module_version": "1.3.0",
+  "module_version": "1.3.1",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
@@ -88,11 +88,11 @@
   ],
   "distribution": {
     "repository_id": 1418766723,
-    "release_id": 429937923,
-    "asset_id": 695387935,
-    "release": "translate-v1.3.0",
-    "url": "https://github.com/Labiey/ObliviousMic-Modules/releases/download/translate-v1.3.0/translate-1.3.0.obmic.zip",
-    "bytes": 189271,
-    "sha256": "0b96d62133df9cfb054f26726253cf05d9474234faf34266419ab868ece07047"
+    "release_id": 466607082,
+    "asset_id": 823138771,
+    "release": "translate-v1.3.1",
+    "url": "https://github.com/Labiey/ObliviousMic-Modules/releases/download/translate-v1.3.1/translate-1.3.1.obmic.zip",
+    "bytes": 189555,
+    "sha256": "c76a7212d45d6bf7b11737bfddf5cd3415b1887951ac889a366fd8da45aba1d6"
   }
 }

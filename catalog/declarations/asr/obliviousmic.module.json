@@ -16,7 +16,7 @@
     "any"
   ],
   "module_id": "org.obliviousmic.asr",
-  "module_version": "1.0.1",
+  "module_version": "1.0.3",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
@@ -96,11 +96,11 @@
   ],
   "distribution": {
     "repository_id": 1418766723,
-    "release_id": 428292220,
-    "asset_id": 689620633,
-    "release": "asr-v1.0.1",
-    "url": "https://github.com/Labiey/ObliviousMic-Modules/releases/download/asr-v1.0.1/asr-1.0.1.obmic.zip",
-    "bytes": 486247477,
-    "sha256": "ed957c31d08acd2573415f3edabd912c79d86b57b668aca4eda35ff6e384330c"
+    "release_id": 466606924,
+    "asset_id": 823138048,
+    "release": "asr-v1.0.3",
+    "url": "https://github.com/Labiey/ObliviousMic-Modules/releases/download/asr-v1.0.3/asr-1.0.3.obmic.zip",
+    "bytes": 486247751,
+    "sha256": "859eeab7dc140d83ff7e6647f3190ec3badaed36820863258eb34a5c59e3f76e"
   }
 }
