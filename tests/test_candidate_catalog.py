@@ -68,7 +68,7 @@ def test_candidate_is_deterministic_accepted_by_host_and_preserves_published_ent
         validate(first)
 
 
-def test_candidate_installs_four_independent_packages_through_catalog_and_restores(tmp_path):
+def test_candidate_installs_packages_through_catalog_and_restores(tmp_path):
     path = prepare(tmp_path / "packages" / "catalog.next.json", include_models=False)
     candidate = json.loads(path.read_text("utf-8"))
     candidate = released(candidate)
@@ -91,7 +91,7 @@ def test_candidate_installs_four_independent_packages_through_catalog_and_restor
     def installation(archive_path, job):
         with zipfile.ZipFile(archive_path) as archive:
             module_id = json.loads(archive.read("obliviousmic.module.json"))["module_id"]
-        return nullcontext(lambda: setup.prepare(module_id, job))
+        return nullcontext(lambda _registration=None: setup.prepare(module_id, job))
 
     setup.installation = installation
     job = SimpleNamespace(progress=lambda *_: None, checkpoint=lambda: None, commit=lambda fn: fn())
