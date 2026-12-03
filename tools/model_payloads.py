@@ -62,18 +62,32 @@ def acquire(item, cache, *, download=True):
         temporary.unlink(missing_ok=True)
 
 
-def build_release(name, output=None, *, cache=None, download=True):
+def build_release(
+    name, output=None, *, cache=None, download=True, wheelhouse=None, python_runtime=None
+):
     from tools.build_module import ROOT, build
 
     with tempfile.TemporaryDirectory(prefix="obmic-code-") as stage:
-        package = build(name, stage)
+        package = build(name, stage, wheelhouse=wheelhouse, python_runtime=python_runtime)
         with zipfile.ZipFile(package["bundle_path"]) as archive:
-            files = {relative: archive.read(relative) for relative in archive.namelist()}
-    output = Path(output or ROOT / "dist")
+            return _add_models(
+                name,
+                package,
+                archive,
+                Path(output or ROOT / "dist"),
+                Path(cache or ROOT / "dist/model-cache"),
+                download,
+            )
+
+
+def _add_models(name, package, base_archive, output, cache, download):
+    from tools.build_module import MAX_BUNDLE_BYTES, archive_member
+
+    files = set(base_archive.namelist())
     output.mkdir(parents=True, exist_ok=True)
     path = output / f"{name}-{package['version']}.obmic.zip"
     temporary = path.with_suffix(".partial")
-    resources = json.loads(files["resources.json"])
+    resources = json.loads(base_archive.read("resources.json"))
     payloads = {}
     for item in resources["assets"]:
         if not re.fullmatch(r"[a-z][a-z0-9_]*", item["id"]):
@@ -90,21 +104,31 @@ def build_release(name, output=None, *, cache=None, download=True):
             item.get("format", "onnx")
         ]
         relative = f"models/{item['id']}.{extension}"
-        payloads[relative] = acquire(item, cache or ROOT / "dist/model-cache", download=download)
+        payloads[relative] = acquire(item, cache, download=download)
         item["bundled_path"] = relative
-    files["resources.json"] = (json.dumps(resources, indent=2, ensure_ascii=False) + "\n").encode()
+    size = sum(base_archive.getinfo(name).file_size for name in files)
+    if (
+        len(files) + len(payloads) > 16_384
+        or size + sum(file.stat().st_size for file in payloads.values()) > MAX_BUNDLE_BYTES
+    ):
+        raise ValueError("module bundle exceeds installer limits")
+    resource_data = (json.dumps(resources, indent=2, ensure_ascii=False) + "\n").encode()
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED) as archive:
-            for relative in sorted(files.keys() | payloads.keys()):
-                info = zipfile.ZipInfo(relative, (2026, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_STORED
-                info.create_system = 3
-                info.external_attr = 0o100644 << 16
-                if relative in payloads:
-                    with payloads[relative].open("rb") as source, archive.open(info, "w") as target:
-                        shutil.copyfileobj(source, target, 1024 * 1024)
-                else:
-                    archive.writestr(info, files[relative])
+            for relative in sorted(files | payloads.keys()):
+                info = archive_member(relative)
+                if relative == "resources.json":
+                    archive.writestr(info, resource_data)
+                    continue
+                source = (
+                    payloads[relative].open("rb")
+                    if relative in payloads
+                    else base_archive.open(relative)
+                )
+                with source, archive.open(info, "w") as target:
+                    shutil.copyfileobj(source, target, 1024 * 1024)
+        if temporary.stat().st_size > MAX_BUNDLE_BYTES:
+            raise ValueError("module bundle exceeds installer limits")
         temporary.replace(path)
     except Exception:
         temporary.unlink(missing_ok=True)

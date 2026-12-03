@@ -16,14 +16,15 @@
     "any"
   ],
   "module_id": "org.obliviousmic.asr_api",
-  "module_version": "1.1.4",
+  "module_version": "1.1.5",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
   },
   "runtime": {
     "kind": "python",
-    "entrypoint": "runtime:Module"
+    "entrypoint": "runtime:Module",
+    "python": {"environment": "host", "requires_python": ">=3.11,<3.16"}
   },
   "ports": {
     "inputs": [

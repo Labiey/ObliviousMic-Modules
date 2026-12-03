@@ -68,3 +68,24 @@ def test_independent_bundle_roundtrip_and_licenses(tmp_path, name):
     if name == "bsrnn":
         template = next(x for x in registration.resources if x["id"] == "template")
         assert not template["auto_download"] and template["redistribution"] == "unresolved"
+
+
+def test_wheelhouse_payload_is_preserved_by_code_and_full_builders(tmp_path):
+    wheels = tmp_path / "wheels"
+    wheels.mkdir()
+    wheel = wheels / "langid-1.1.6-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("langid/__init__.py", b"")
+    for include_models in (False, True):
+        output = tmp_path / ("full" if include_models else "code")
+        package = build(
+            "translate",
+            output,
+            wheelhouse=wheels,
+            include_models=include_models,
+            download=False,
+        )
+        with zipfile.ZipFile(package["bundle_path"]) as archive:
+            assert archive.read(f"wheelhouse/{wheel.name}") == wheel.read_bytes()
+            assert b"langid" in archive.read("requirements.txt")
+        assert package["declaration"]["requirements"] == "requirements.txt"

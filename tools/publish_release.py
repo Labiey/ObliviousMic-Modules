@@ -1,16 +1,17 @@
 """Publish a tag's audited code package using the workflow-scoped GitHub token."""
 
+import argparse
 import json
 import os
 import urllib.error
 import urllib.request
-from urllib.parse import urlparse
 from contextlib import nullcontext
 from pathlib import Path
+from urllib.parse import urlparse
 
 from tools.build_module import build
-from tools.prepare_catalog import MODULES, ROOT, prepare
 from tools.catalog_network import NoRedirect
+from tools.prepare_catalog import MODULES, ROOT, module_wheelhouse, prepare
 
 
 def request(url, data=None, content_type="application/json", *, method=None):
@@ -38,7 +39,7 @@ def request(url, data=None, content_type="application/json", *, method=None):
             return json.loads(response.read(2 * 1024 * 1024))
 
 
-def audited_package(tag):
+def audited_package(tag, *, wheelhouses=None):
     """Resolve a supported tag before any authenticated publication request."""
     name, version = tag.rsplit("-v", 1)
     if (
@@ -50,7 +51,11 @@ def audited_package(tag):
     ):
         raise ValueError("release tag is not in the audited catalog candidate")
     candidate = json.loads(
-        prepare(output=ROOT / "dist" / f"{name}.catalog.json", names=[name]).read_text("utf-8")
+        prepare(
+            output=ROOT / "dist" / f"{name}.catalog.json",
+            names=[name],
+            wheelhouses=wheelhouses,
+        ).read_text("utf-8")
     )
     expected = next(
         (
@@ -62,14 +67,18 @@ def audited_package(tag):
     )
     if expected is None:
         raise ValueError("release tag is not in the audited catalog candidate")
-    package = build(name, include_models=bool(expected.get("bundled_resources")))
+    package = build(
+        name,
+        include_models=bool(expected.get("bundled_resources")),
+        wheelhouse=module_wheelhouse(wheelhouses, name),
+    )
     if any(expected[key] != package[key] for key in ("sha256", "bytes", "module_id", "version")):
         raise ValueError("release package differs from the audited catalog candidate")
     return name, version, package
 
 
-def publish(tag):
-    name, version, package = audited_package(tag)
+def publish(tag, *, wheelhouses=None):
+    name, version, package = audited_package(tag, wheelhouses=wheelhouses)
     endpoint = "https://api.github.com/repos/Labiey/ObliviousMic-Modules/releases"
     try:
         release = request(endpoint + "/tags/" + tag)
@@ -119,4 +128,7 @@ def publish(tag):
 
 
 if __name__ == "__main__":
-    print(publish(os.environ["GITHUB_REF_NAME"]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wheelhouses", type=Path)
+    args = parser.parse_args()
+    print(publish(os.environ["GITHUB_REF_NAME"], wheelhouses=args.wheelhouses))

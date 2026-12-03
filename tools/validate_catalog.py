@@ -10,11 +10,12 @@ from jsonschema import Draft202012Validator
 
 from tools.build_module import build
 from tools.catalog_network import ENTRY_NAMES, REPOSITORY_ID
+from tools.prepare_catalog import module_wheelhouse
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def validate(path=None, *, metadata_only=False):
+def validate(path=None, *, metadata_only=False, wheelhouses=None):
     published = ROOT / "catalog/index.json"
     catalog_path = Path(path or published).resolve()
     catalog = json.loads(catalog_path.read_text("utf-8"))
@@ -72,7 +73,12 @@ def validate(path=None, *, metadata_only=False):
         assert len(item["sha256"]) == 64 and 0 < item["bytes"] <= 1024 * 1024 * 1024
         if not metadata_only:
             with tempfile.TemporaryDirectory(prefix="obmic-catalog-") as stage:
-                package = build(name, stage, include_models=bool(item.get("bundled_resources")))
+                package = build(
+                    name,
+                    stage,
+                    include_models=bool(item.get("bundled_resources")),
+                    wheelhouse=module_wheelhouse(wheelhouses, name),
+                )
             assert item["sha256"] == package["sha256"] and item["bytes"] == package["bytes"], (
                 f"{name}: catalog {item['sha256']} / {item['bytes']} bytes; "
                 f"built {package['sha256']} / {package['bytes']} bytes"
@@ -100,5 +106,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalog", type=Path)
     parser.add_argument("--metadata-only", action="store_true")
+    parser.add_argument("--wheelhouses", type=Path)
     args = parser.parse_args()
-    validate(args.catalog, metadata_only=args.metadata_only)
+    validate(args.catalog, metadata_only=args.metadata_only, wheelhouses=args.wheelhouses)

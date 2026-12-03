@@ -28,7 +28,9 @@ def test_publish_checks_uploaded_digest_before_publication_and_never_replaces_as
         "upload_url": "https://uploads.github.com/release{?name}",
         "html_url": "https://github.com/example/release",
     }
-    monkeypatch.setattr(publish_release, "audited_package", lambda _: ("fixture", "1.0", package))
+    monkeypatch.setattr(
+        publish_release, "audited_package", lambda _, **_kwargs: ("fixture", "1.0", package)
+    )
     calls = []
 
     def request(url, data=None, *_args, **kwargs):

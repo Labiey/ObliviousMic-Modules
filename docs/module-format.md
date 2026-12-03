@@ -50,7 +50,14 @@ The host verifies the catalog package digest/identity, resource metadata and eve
 executing package code. Models are imported into the content-addressed public cache and removed from
 the installed code directory to avoid duplicate model storage. Removing/upgrading module code does not
 remove shared models or private profiles. Missing public cache resources can still use their pinned
-upstream download declaration. Declared Python/native dependencies are installed separately.
+upstream download declaration. Native dependencies follow the module's platform instructions.
+
+For Python modules, `runtime.python.requires_python` defines the interpreter range. A root
+`"requirements": "requirements.txt"` opts into automatic preparation from the package's
+`wheelhouse/` and, when needed, compatible wheels from PyPI. Compatible existing packages
+are reused. A Python process worker can instead declare `runtime.python.environment = bundled`
+and an executable in the `.venv/` directory alongside its entry module. That portable payload
+contains the worker SDK and dependencies for a particular platform and architecture.
 
 Build full installers with python -m tools.build_module asr (or another module name).
 Use --cache PATH --offline for local verified-cache builds, and --code-only only for development.

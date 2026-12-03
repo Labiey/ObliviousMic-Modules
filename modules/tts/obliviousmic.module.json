@@ -16,14 +16,15 @@
     "any"
   ],
   "module_id": "org.obliviousmic.tts",
-  "module_version": "1.5.1",
+  "module_version": "1.5.2",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
   },
   "runtime": {
     "kind": "python",
-    "entrypoint": "runtime:Module"
+    "entrypoint": "runtime:Module",
+    "python": {"environment": "host", "requires_python": ">=3.11,<3.16"}
   },
   "ports": {
     "inputs": [
@@ -76,6 +77,7 @@
   "resources": {
     "model_assets": []
   },
+  "requirements": "requirements.txt",
   "dependencies": [
     "numpy>=2,<3",
     "soundfile>=0.13,<1",

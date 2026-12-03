@@ -81,6 +81,19 @@
             "external"
           ]
         },
+        "python": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requires_python": {"type": "string", "minLength": 1, "maxLength": 128},
+            "environment": {"enum": ["host", "bundled"]},
+            "executable": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "^\\.venv/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+            }
+          }
+        },
         "args": {
           "type": "array",
           "maxItems": 32,
@@ -516,6 +529,10 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "requirements": {
+      "const": "requirements.txt",
+      "description": "Additional named Python requirements in the module ZIP."
     },
     "schema_version": {
       "const": 1

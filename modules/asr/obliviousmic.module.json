@@ -16,14 +16,15 @@
     "any"
   ],
   "module_id": "org.obliviousmic.asr",
-  "module_version": "1.0.3",
+  "module_version": "1.0.4",
   "api": {
     "min": "1.0",
     "max_exclusive": "2.0"
   },
   "runtime": {
     "kind": "python",
-    "entrypoint": "runtime:Module"
+    "entrypoint": "runtime:Module",
+    "python": {"environment": "host", "requires_python": ">=3.11,<3.16"}
   },
   "ports": {
     "inputs": [
@@ -71,6 +72,7 @@
   "resources": {
     "model_assets": []
   },
+  "requirements": "requirements.txt",
   "dependencies": [
     "faster-whisper>=1.2.1,<2",
     "ctranslate2>=4.8.3,<5",

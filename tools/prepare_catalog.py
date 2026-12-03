@@ -42,7 +42,23 @@ MODULES = {
 }
 
 
-def prepare(output=None, *, include_models=True, cache=None, download=True, names=None):
+def module_wheelhouse(wheelhouses, name):
+    if wheelhouses is not None:
+        directory = Path(wheelhouses) / name
+        if directory.is_dir():
+            return directory
+    return None
+
+
+def prepare(
+    output=None,
+    *,
+    include_models=True,
+    cache=None,
+    download=True,
+    names=None,
+    wheelhouses=None,
+):
     output = Path(output or ROOT / "dist" / "catalog.next.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     catalog = {
@@ -55,7 +71,12 @@ def prepare(output=None, *, include_models=True, cache=None, download=True, name
         if names is not None and name not in names:
             continue
         package = build(
-            name, output.parent, include_models=include_models, cache=cache, download=download
+            name,
+            output.parent,
+            include_models=include_models,
+            cache=cache,
+            download=download,
+            wheelhouse=module_wheelhouse(wheelhouses, name),
         )
         package.pop("bundle_path")
         repository = "https://github.com/" + catalog["repository"]
@@ -84,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--code-only", action="store_true")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--wheelhouses", type=Path)
     args = parser.parse_args()
     print(
         prepare(
@@ -91,5 +113,6 @@ if __name__ == "__main__":
             include_models=not args.code_only,
             cache=args.cache,
             download=not args.offline,
+            wheelhouses=args.wheelhouses,
         )
     )

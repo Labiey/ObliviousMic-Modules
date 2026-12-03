@@ -4,8 +4,9 @@ Official optional modules and distribution catalog for [ObliviousMic](https://gi
 Framework code and basic audio modules remain in the main project. This repository owns the
 optional adapters, module-local reusable algorithms, initialization and package declarations.
 
-WebUI installation badges are author guidance, not automatic dependency installation or a
-security verdict. See [installation declarations and preparation requirements](docs/INSTALLATION_GUIDANCE.md).
+WebUI installation badges describe author guidance. Packages that declare
+`requirements.txt` let a compatible framework prepare missing Python dependencies on installation.
+See [installation declarations and preparation requirements](docs/INSTALLATION_GUIDANCE.md).
 
 | Module | Installation | First use | Weight license |
 | --- | --- | --- | --- |
@@ -30,12 +31,15 @@ weights or dependencies. Read [licensing](docs/licensing.md) and [provenance](do
 
 The local first-use and distribution tests require the same framework version; code packages are intended for installation through the framework catalog, not an implicit dependency on the main source tree.
 
-Modules use stable IDs `org.obliviousmic.<name>` and Module API 1.0. The current installers require the matching current 0.3.0rc1 framework
-with text streams, named endpoints, managed services and public module errors. For ASR, install the
-framework's `speech` optional dependencies before preparing its model resources.
+Modules use stable IDs `org.obliviousmic.<name>` and Module API 1.0. Updated source packages use
+the framework's Python environment declaration and dependency installer. The published catalog
+continues to describe the versions and contents of its published ZIPs.
 
 Build deterministic full installers: `python -m tools.build_module campplus` / `asr`.
 Use `--code-only` only for development; those archives omit public model payloads.
+`--wheelhouse PATH` adds prepared dependency wheels. A bundled Python worker declares its
+interpreter in `runtime.python` and uses `--python-runtime PATH` to place a portable runtime
+next to its entry module under `.venv/`.
 Packages are published as GitHub Actions artifacts and per-module GitHub Release attachments.
 Catalog entries pin package SHA-256 and size. `resources.json` identifies bundled model payloads, pinned fallback sources and separate weight licenses;
 `setup.json` declares automatic bindings and first-use actions. [Package format](docs/module-format.md).
@@ -46,6 +50,19 @@ Prepare the module bundles in an ignored staging directory before publishing:
 python -m tools.prepare_catalog
 python -m tools.validate_catalog --catalog dist/catalog.next.json
 ```
+
+Translate needs a `langid` wheel built on the release machine, since its PyPI release provides
+a source archive. Stage that wheel before preparing an installer for users with a minimal backend.
+The framework resolves the remaining packages as wheels.
+
+```powershell
+python -m pip wheel --no-deps --wheel-dir dist/wheelhouses/translate "langid==1.1.6"
+python -m tools.build_module translate --wheelhouse dist/wheelhouses/translate
+python -m tools.prepare_catalog --wheelhouses dist/wheelhouses
+python -m tools.validate_catalog --catalog dist/catalog.next.json --wheelhouses dist/wheelhouses
+```
+
+Use the same `--wheelhouses` directory if you rebuild that candidate for publication.
 
 The generated candidate, model cache and ZIPs stay in ignored `dist/`. Model payloads are fetched/verified by the build, never committed. Review package licenses and acceptance
 records, publish matching module releases, verify the attached bytes/digests, then promote the candidate
