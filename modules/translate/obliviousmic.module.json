@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "repository": "https://github.com/Labiey/ObliviousMic-Modules",
   "framework": {
-    "min": "0.3.0rc1",
+    "min": "0.3.3",
     "max_exclusive": "1.0.0"
   },
   "platforms": [

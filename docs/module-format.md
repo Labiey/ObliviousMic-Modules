@@ -63,7 +63,8 @@ Build full installers with python -m tools.build_module asr (or another module n
 Use --cache PATH --offline for local verified-cache builds, and --code-only only for development.
 Prepare all release installers and a catalog candidate with python -m tools.prepare_catalog.
 Validate the exact artifacts before publishing; publish and verify Release assets before promoting
-catalog/index.json. Module tags and versions are independent.
+`catalog/v2/index.json`. Module tags and versions are independent. ObliviousMic 0.3.2 reads
+`catalog/index.json` and its original declarations.
 
-Initialization runs on the control plane, never the audio callback. The minimum framework is the
-matching ObliviousMic 0.3.0rc1 development build supporting bundled resources and large packages.
+Initialization runs on the control plane. The `requirements` and `runtime.python` fields require
+ObliviousMic 0.3.3 or later.

@@ -6,6 +6,10 @@ from pathlib import Path
 
 from tools.build_module import ROOT, build
 
+CATALOG_DIRECTORY = Path("catalog/v2")
+CURRENT_CATALOG = CATALOG_DIRECTORY / "index.json"
+LEGACY_CATALOG = Path("catalog/index.json")
+
 MODULES = {
     "campplus": (
         "Speaker identity with one-time registration",
@@ -81,7 +85,7 @@ def prepare(
         package.pop("bundle_path")
         repository = "https://github.com/" + catalog["repository"]
         package.update(
-            minimum_framework_version="0.3.0rc1",
+            minimum_framework_version=package["declaration"]["framework"]["min"],
             installation=package["declaration"].get(
                 "installation", {"direct": name in {"tts", "asr_api"}}
             ),
@@ -92,7 +96,7 @@ def prepare(
             ),
             license_url=f"{repository}/blob/main/modules/{name}/LICENSE",
             weight_status=weight_status,
-            declaration_path=f"catalog/declarations/{name}/obliviousmic.module.json",
+            declaration_path=(CATALOG_DIRECTORY / "declarations" / name / "obliviousmic.module.json").as_posix(),
         )
         catalog["modules"].append(package)
     output.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -8,6 +8,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from tools.catalog_network import REPOSITORY, REPOSITORY_ID
+from tools.prepare_catalog import CATALOG_DIRECTORY, CURRENT_CATALOG
 
 
 def bind(candidate, releases, source_commit):
@@ -50,9 +51,9 @@ def write(catalog, root):
     root = Path(root)
     for item in catalog["modules"]:
         path = root / item["declaration_path"]
-        expected = root / "catalog/declarations" / item["name"] / "obliviousmic.module.json"
+        expected = root / CATALOG_DIRECTORY / "declarations" / item["name"] / "obliviousmic.module.json"
         if path.resolve() != expected.resolve():
             raise ValueError("unexpected official declaration path")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(item["declaration"], indent=2, ensure_ascii=False) + "\n", "utf-8")
-    (root / "catalog/index.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", "utf-8")
+    (root / CURRENT_CATALOG).write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", "utf-8")

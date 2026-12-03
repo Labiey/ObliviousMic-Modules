@@ -179,6 +179,7 @@ def main():
         raise ValueError("official repository ID mismatch")
     previous = previous_snapshot(client)
     exclusions = json.loads((ROOT / "catalog/exclusions.json").read_text("utf-8"))
+    # Older hosts still consume catalog-data and reject newer module declarations.
     official = json.loads((ROOT / "catalog/index.json").read_text("utf-8"))
     snapshot = collect(client, previous, exclusions=exclusions, official=official)
     args.output.mkdir(parents=True, exist_ok=False)

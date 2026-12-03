@@ -5,13 +5,13 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
-from obliviousmic.catalog import OfficialCatalog
+from obliviousmic.catalog import CATALOG_URL, OfficialCatalog
 from obliviousmic.plugin_manager import PluginManager
 from obliviousmic.sdk import ModuleRegistry
 
 from tools import publish_release
 from tools.prepare_catalog import ROOT, prepare
-from tools.release_declarations import bind
+from tools.release_declarations import bind, write
 from tools.validate_catalog import validate
 
 
@@ -79,7 +79,7 @@ def test_candidate_installs_packages_through_catalog_and_restores(tmp_path):
 
     def open(request, **_kwargs):
         url = request.full_url
-        if url.endswith("catalog/index.json"):
+        if url == CATALOG_URL:
             return io.BytesIO(path.read_bytes())
         item = next(x for x in candidate["modules"] if x["download_url"] == url)
         response = io.BytesIO((path.parent / url.rsplit("/", 1)[1]).read_bytes())
@@ -138,6 +138,12 @@ def test_manual_promotion_rejects_bad_assets_and_publication_hosts(tmp_path):
     published = released(candidate)
     assert published["modules"][0]["declaration"]["distribution"]["asset_id"] == 100
     assert "distribution" not in candidate["modules"][0]["declaration"]
+    legacy = tmp_path / "catalog/index.json"
+    legacy.parent.mkdir()
+    legacy.write_bytes(b"previous catalog")
+    write(published, tmp_path)
+    assert legacy.read_bytes() == b"previous catalog"
+    assert json.loads((tmp_path / "catalog/v2/index.json").read_bytes()) == published
     for url in ["https://example.org/upload", "http://api.github.com/repos/x"]:
         with pytest.raises(ValueError, match="hosts"):
             publish_release.request(url)

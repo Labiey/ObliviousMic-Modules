@@ -66,7 +66,8 @@ Use the same `--wheelhouses` directory if you rebuild that candidate for publica
 
 The generated candidate, model cache and ZIPs stay in ignored `dist/`. Model payloads are fetched/verified by the build, never committed. Review package licenses and acceptance
 records, publish matching module releases, verify the attached bytes/digests, then promote the candidate
-to `catalog/index.json`. This command does not publish, push, create tags or alter the current catalog.
+to `catalog/v2/index.json` for ObliviousMic 0.3.3 and later. Keep `catalog/index.json` and its
+declarations pinned to installers readable by older hosts. The preparation command writes a candidate only.
 
 Development requires an installed ObliviousMic SDK, plus `pip install -e .` and pytest.
 Automated regression inputs are synthetic. Separate opt-in local acceptance has exercised real local
